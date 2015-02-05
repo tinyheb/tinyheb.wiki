@@ -5,3 +5,7 @@ tinyHeb ist eine Anwendung mit der Hebammen die notwendigen Abrechnungen gegenü
 ## Links
 
 * Dokumente der ITSG zum Thema elektronischer Datenaustausch: http://www.gkv-ag.de/Datenaustausch_aktuell.gkvnet
+
+* Aktuelle Kostenträgerdateien: http://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/kostentraegerdateien_sle/kostentraegerdateien.jsp
+
+* öffentliche Schlüssel der Datenannahmestellen: http://www.itsg.de/tc_keys_leistungserbringerverfahren.ITSG oder ftp://trust.itsg.de/dale/
