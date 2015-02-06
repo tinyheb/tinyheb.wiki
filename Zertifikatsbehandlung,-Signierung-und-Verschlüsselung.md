@@ -1,5 +1,5 @@
-*Erstellt von Frank Schauland, Oldenburg, 2015*
-*Übertragen und überarbeitet von Mirko Dietrich*
+* *Erstellt von Frank Schauland, Oldenburg, 2015*
+* *Übertragen und überarbeitet von Mirko Dietrich*
 
 In diesem Dokument wird die Zertifikatsbehandlung, Signierung und Verschlüsselung der freien Abrechnungssoftware für Hebammen tinyHeb kurz beschrieben.
 
