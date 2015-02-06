@@ -1,4 +1,5 @@
 *Erstellt von Frank Schauland, Oldenburg, 2015*
+*Übertragen und überarbeitet von Mirko Dietrich*
 
 In diesem Dokument wird die Zertifikatsbehandlung, Signierung und Verschlüsselung der freien Abrechnungssoftware für Hebammen tinyHeb kurz beschrieben.
 
@@ -13,7 +14,7 @@ In diesem Dokument wird die Zertifikatsbehandlung, Signierung und Verschlüsselu
 
 ## 1. Einführung
 
-Es ist für einige Datenannahmestellen erforderlich, dass die zu übertragenden Daten verschlüsselt und ihre Echtheit durch die Signatur mittels eines Zertifikats sichergestellt wird. Der aktuelle Zertifikatsgenerierungsprozess mit dem ITSG Trust Center wird von tinyHeb derzeit für den Verschlüsselungsalgorithmus SHA1 unterstützt.
+Es ist für einige Datenannahmestellen erforderlich, dass die zu übertragenden Daten verschlüsselt und ihre Echtheit durch die Signatur mittels eines Zertifikats sichergestellt wird. Der aktuelle Zertifikatsgenerierungsprozess mit dem ITSG Trust Center wird von tinyHeb derzeit mittels der Hashfunktion SHA1 unterstützt.
 
 Im Zuge der höheren Sicherheitsanforderungen ist hierfür nun zukünftig mit dem Verschlüsselungsalgorithmus SHA256 zu arbeiten (siehe hierzu http://www.itsg.de/upload/howto_p10_openssl_3821.txt). Dabei sind folgende Einstellungen für OpenSSL zwingend erforderlich:
 
@@ -24,7 +25,7 @@ string_mask = nombstr
 
 Eine grundsätzliche Beschreibung des Zertifikatsgenerierungsprozesses ist unter http://www.itsg.de/upload/130205_So_erhalten_Sie_Ihr_Zertifikat_als_Leistungserbringer_1213.pdf zu finden.
 
-Der Anwenderprozess für die Zertifikatsbehandlung in tinyHeb ist in der entsprechenden Dokumentation im Kapitel A.4. Ein eigenes Zertifikat zu finden und wird daher hier nicht weiter betrachtet.
+Der Anwenderprozess für die Zertifikatsbehandlung in tinyHeb ist in der entsprechenden Dokumentation im *Kapitel A.4. Ein eigenes Zertifikat* zu finden und wird daher hier nicht weiter betrachtet.
 
 Es wird nun hier rein die softwaretechnische Ebene betrachtet.
 
@@ -47,7 +48,7 @@ Aus diesen Informationen wird u.a. der DN (distinguished name) als Subjekt für 
 
 Die nachfolgenden Schritte werden derzeit unter Verwendung der freien Softwareimplementierung OpenSSL für Transport Layer Security (ursprünglich Secure Sockets Layer (SSL)) durchgeführt.
 
-Im ersten Verarbeitungsschritt wird aus dem zuvor eingegebenem Passwort ein privater Schlüssel mittels OpenSSL mittels des Verfahrens DES-EDE3-CBC generiert und in der Datei privkey.pem abgespeichert. Der zugehörige OpenSSL-Befehl lautet:
+Im ersten Verarbeitungsschritt wird aus dem zuvor eingegebenem Passwort ein privater Schlüssel mittels OpenSSL mittels des Verfahrens DES-EDE3-CBC generiert und in der Datei `privkey.pem` abgespeichert. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl genrsa -passout pass:\"$priv_pass\" -des3 2048
@@ -65,33 +66,33 @@ Anschließend erfolgt die eigentliche Generierung des Zertifikatsrequests mittel
 openssl req -new -key $path/privkey.pem -passin pass:\"$priv_pass\" -outform DER -subj \"/C=DE/O=ITSG TrustCenter fuer sonstige Leistungserbringer/OU=$name_hebamme/OU=$ik/CN=$ansprechpartner/\"
 ```
 
-Die Ablage des Zertifikatsrequests erfolgt unter der Datei 8-stellige Hebammen-IK-Nummer mit der Endung „.crq“ in der X509-DER Codierung (Distinguished Encoding Rules). Dabei ist PKCS#10 der Certification Request Standard, beschrieben im RFC 2986 und ist da standardisierte Format der Nachrichten, die zu einer Zertifizierungsstelle (certification authority) gesendet werden, um die Zertifizierung eines Schlüsselpaares zu erfragen. Eine Kontrolle des Zertifikatsrequest kann mittels des folgenden OpenSSL-Befehl erfolgen:
+Die Ablage des Zertifikatsrequests erfolgt unter der Datei 8-stellige Hebammen-IK-Nummer mit der Endung „.crq“ in der X509-DER Codierung (Distinguished Encoding Rules). Dabei ist PKCS#10 der Certification Request Standard, beschrieben im RFC 2986 und ist da standardisierte Format der Nachrichten, die zu einer Zertifizierungsstelle (certification authority) gesendet werden, um die Zertifizierung eines Schlüsselpaares zu erfragen. Eine Kontrolle des Zertifikatsrequest kann mittels des folgenden OpenSSL-Befehls erfolgen:
 
 ```
 openssl req -inform DER -in $ik.crq -text -verify -noout
 ```
 
-Als nächsten Schritt ist die Extraktion des öffentlichen Schlüssels aus dem Zertifikatsrequest erforderlich. Hierzu wird die zuvor geschriebene CRQ-Datei herangezogen und mittels des folgenden OpenSSL-Befehl durchgeführt (wobei `$out_path` auf die CRQ-Datei verweist):
+Als nächsten Schritt ist die Extraktion des öffentlichen Schlüssels aus dem Zertifikatsrequest erforderlich. Hierzu wird die zuvor geschriebene CRQ-Datei herangezogen und mittels des folgenden OpenSSL-Befehls durchgeführt (wobei `$out_path` auf die CRQ-Datei verweist):
 
 ```
 openssl req -in $out_path -inform DER -pubkey -noout
 ```
 
-Dieser so erzeugte öffentliche Schlüssel wird in der Datei pubkey.pem weggeschrieben.
+Dieser so erzeugte öffentliche Schlüssel wird in der Datei `pubkey.pem` weggeschrieben.
 
-Als nächsten Schritt erfolgt die Berechnung der MD5 Prüfsumme des öffentlichen Schlüssels aus der Datei `pubkey.pem` mittels des ASN.1 Diagnostic Utility sowie deren Ablage als ASN1 Struktur (allerdings DER Encoded) auf dem Dateisystem in der Datei `pubkey_itsg.der`. Der zugehörige OpenSSL-Befehl lautet:
+Als nächsten Schritt erfolgt die Berechnung der MD5-Prüfsumme des öffentlichen Schlüssels aus der Datei `pubkey.pem` mittels des ASN.1 Diagnostic Utility sowie deren Ablage als ASN1 Struktur (allerdings DER Encoded) auf dem Dateisystem in der Datei `pubkey_itsg.der`. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl asn1parse -in $path/pubkey.pem -offset 24 -length 270 -out $path/pubkey_itsg.der
 ```
 
-Um nun die Prüfsumme als MD5 Hashwert (MD5: kryptographische Hashfunktion Message-Digest Algorithm 5) (wird auch Komprimat des Schlüssels oder Fingerprint genannt) zu erhalten, ist folgender OpenSSL-Befehl (digest function) auszuführen:
+Um nun die Prüfsumme als MD5-Hashwert (MD5: kryptographische Hashfunktion Message-Digest Algorithm 5) (wird auch Komprimat des Schlüssels oder Fingerprint genannt) zu erhalten, ist folgender OpenSSL-Befehl (digest function) auszuführen:
 
 ```
 openssl dgst -md5 -c $path/pubkey_itsg.der
 ```
 
-Abschließend wird noch die SHA1 Prüfsumme des öffentlichen Schlüssels berechnet, die derzeit im gesamten Zertifikatsprozess keine besondere Bedeutung besitzt. Der zugehörige OpenSSL-Befehl lautet:
+Abschließend wird noch die SHA1-Prüfsumme des öffentlichen Schlüssels berechnet, die derzeit im gesamten Zertifikatsprozess keine besondere Bedeutung besitzt. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl dgst -sha1 -c $path/pubkey_itsg.der
@@ -115,7 +116,7 @@ Da die aktuelle tinyHeb-Implementierung es noch nicht vorgesehen hat, direkt mit
 
 #### Technischer Ablauf der Zertifikatsresponse vom ITSG Trust Center in tinyHeb
 
-In tinyheb ist derzeit das Zertifikatsladen in der PERL-Datei `xkey.pl` implementiert. In einer Aufrufmaske werden die erforderlichen Parameter eingegeben und die entsprechende Date Zeilenweise verarbeitet. Aus jeder Zeile der Eingabedatei wird unter Angabe der erforderlichen Header und Trailer eine temporäre Datei im PEM Format (PEM: Privacy-Enhanced Mail; umschlossen von `-----BEGIN CERTIFICATE-----` und `-----END CERTIFICATE-----`) angelegt, mit OpenSSL die entsprechenden X509-Parameter (CERT Options) ausgelesen und mit der Eingabe verglichen. Betrachtet werden dabei nur alle Zertifikate des Herausgebers des Schlüssels *ITSG TrustCenter fuer sonstige Leistungserbringer*. Wird die IK Nummer der Hebamme aus dem DN des aktuellen X509 Zertifikats ermittelt, so wird die temporäre Datei in die entsprechende `$IK.pem` Datei gespeichert. Sie enthält nun alle erforderlichen Informationen des von der Hebamme angeforderten Zertifikats. Der zugehörige OpenSSL-Befehl lautet:
+In tinyheb ist derzeit das Zertifikatsladen in der Perl-Datei `xkey.pl` implementiert. In einer Aufrufmaske werden die erforderlichen Parameter eingegeben und die entsprechende Date Zeilenweise verarbeitet. Aus jeder Zeile der Eingabedatei wird unter Angabe der erforderlichen Header und Trailer eine temporäre Datei im PEM Format (PEM: Privacy-Enhanced Mail; umschlossen von `-----BEGIN CERTIFICATE-----` und `-----END CERTIFICATE-----`) angelegt, mit OpenSSL die entsprechenden X509-Parameter (CERT Options) ausgelesen und mit der Eingabe verglichen. Betrachtet werden dabei nur alle Zertifikate des Herausgebers des Schlüssels *ITSG TrustCenter fuer sonstige Leistungserbringer*. Wird die IK Nummer der Hebamme aus dem DN des aktuellen X509 Zertifikats ermittelt, so wird die temporäre Datei in die entsprechende `$IK.pem` Datei gespeichert. Sie enthält nun alle erforderlichen Informationen des von der Hebamme angeforderten Zertifikats. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl x509 -in $cert_name -subject -dates -serial -noout -certopt no_header -certopt no_subject -certopt no_sigdump -certopt no_validity -certopt no_serial -certopt no_version -certopt no_issuer -certopt no_signame –text
@@ -149,7 +150,7 @@ Im weiteren Schritt werden die eigentlichen Nutzdaten der Rechnung im definierte
 openssl x509 -in zik.pem -text
 ```
 
-Im folgenden Schritt werden die Nutzdaten der Rechnung (die hierfür erforderlichen Daten sind in der Datei `test_enc` abgelegt) signiert, sofern dies für die zugehörige Datenannahmestelle erforderlich ist. Hierzu wird die Methode `sig` aus dem PERL-Modul `Heb_Edi.pm` verwendet. Innerhalb dieser Methode wird dann über die weitere Methode `get_cert_info` die zum eigenen Zertifikat der Hebamme passende ITSG Trust Center Datei mit dem passenden, öffentlichen Schlüssel über eine von tinyHeb definierte Zertifizierungskette (numerisch fortlaufend von 0 bis derzeit 5) ermittelt. Dazu werden die entsprechenden Informationen aus dem privaten Zertifikat der Hebamme ermittelt (insbesondere wird hierfür das „gültig von“ (notBefore) herangezogen). Der zugehörige OpenSSL-Befehl lautet:
+Im folgenden Schritt werden die Nutzdaten der Rechnung (die hierfür erforderlichen Daten sind in der Datei `test_enc` abgelegt) signiert, sofern dies für die zugehörige Datenannahmestelle erforderlich ist. Hierzu wird die Methode `sig` aus dem Perl-Modul `Heb_Edi.pm` verwendet. Innerhalb dieser Methode wird dann über die weitere Methode `get_cert_info` die zum eigenen Zertifikat der Hebamme passende ITSG Trust Center Datei mit dem passenden, öffentlichen Schlüssel über eine von tinyHeb definierte Zertifizierungskette (numerisch fortlaufend von 0 bis derzeit 5) ermittelt. Dazu werden die entsprechenden Informationen aus dem privaten Zertifikat der Hebamme ermittelt (insbesondere wird hierfür das „gültig von“ (notBefore) herangezogen). Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl x509 -in $IK.pem -dates -serial -noout
@@ -167,7 +168,7 @@ Mit diesem Befehl wird das SMIME Utility (SMIME: Secure / Multipurpose Internet 
 openssl asn1parse -in test_enc.sig -inform DER -dump
 ```
 
-Im folgenden Schritt werden die signierten oder unsignierten Nutzdaten der Rechnung (die hierfür erforderlichen Daten sind in der Datei `test_enc.sig` abgelegt) mit dem öffentlichen Schlüssel der Datenannahmestelle (hinterlegt in der Datei `zik.pem` im temporären Verzeichnis) verschlüsselt, sofern dies für die zugehörige Datenannahmestelle erforderlich ist (wird über den eindeutigen, in der tinyHeb-Datenbank hinterlegten Parameter SCHL + ZIK-Nummer der Krankenkasse festgemacht; ZIK: zentrale IK, Datenannahmestelle mit Entschlüsselungsbefugnis). Hierzu wird die Methode `enc` aus dem PERL-Modul `Heb_Edi.pm` verwendet. Der zugehörige OpenSSL-Befehl lautet:
+Im folgenden Schritt werden die signierten oder unsignierten Nutzdaten der Rechnung (die hierfür erforderlichen Daten sind in der Datei `test_enc.sig` abgelegt) mit dem öffentlichen Schlüssel der Datenannahmestelle (hinterlegt in der Datei `zik.pem` im temporären Verzeichnis) verschlüsselt, sofern dies für die zugehörige Datenannahmestelle erforderlich ist (wird über den eindeutigen, in der tinyHeb-Datenbank hinterlegten Parameter SCHL + ZIK-Nummer der Krankenkasse festgemacht; ZIK: zentrale IK, Datenannahmestelle mit Entschlüsselungsbefugnis). Hierzu wird die Methode `enc` aus dem Perl-Modul `Heb_Edi.pm` verwendet. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl smime -encrypt -binary -in $SigNutzdatendatei -des3 -outform DER $zik.pem
@@ -190,17 +191,17 @@ In diesem Kapitel werden die sonstigen, in tinyHeb implementierten Funktionalit�
 
 #### Verarbeitung der Kostenträgerdateien
 
-Im PERL-Modul `kostentraeger.pl` erfolgt die Verarbeitung der Kostenträgerdateien, die in einem definiertem EDIFACT-Format entsprechend im Internet online zur Verfügung gestellt und quartalsweise aktualisiert werden. Der entsprechende Ablauf ist in der tinyHeb-Dokumentation im Kapitel *A.2.1 Verarbeitung der Kostenträgerdateien* entsprechend beschrieben. Bei der Einspielung werden keine OpenSSL-Funktionalitäten verwendet. Die entsprechende Kostenträgerdatei wird in seine einzelnen Krankenkassenbestandteile zerlegt und die Daten seriell verarbeitet in der tinyHeb-Datenbank abgespeichert bzw. aktualisiert.
+Im Perl-Modul `kostentraeger.pl` erfolgt die Verarbeitung der Kostenträgerdateien, die in einem definiertem EDIFACT-Format entsprechend im Internet online zur Verfügung gestellt und quartalsweise aktualisiert werden. Der entsprechende Ablauf ist in der tinyHeb-Dokumentation im Kapitel *A.2.1 Verarbeitung der Kostenträgerdateien* entsprechend beschrieben. Bei der Einspielung werden keine OpenSSL-Funktionalitäten verwendet. Die entsprechende Kostenträgerdatei wird in seine einzelnen Krankenkassenbestandteile zerlegt und die Daten seriell verarbeitet in der tinyHeb-Datenbank abgespeichert bzw. aktualisiert.
 
 #### Verarbeitung der öffentlichen Schlüssel der Datenannahmestellen
 
-Die öffentlichen Schlüssel der Datenannahmestellen werden vom ITSG Trust Center entsprechend im Internet online zur Verfügung gestellt und sowie im Bedarfsfalle aktualisiert werden. Im PERL-Modul `key.pl` erfolgt die Verarbeitung der öffentlichen Schlüssel der Datenannahmestellen. Der entsprechende Ablauf ist in der tinyHeb-Dokumentation im *Kapitel A.2.2 Verarbeitung der öffentlichen Schlüssel der Datenannahmestellen* entsprechend beschrieben. Die entsprechende Schlüsseldatei mit den einzelnen öffentlichen Schlüsseln der Datenannahmestellen wird in seine einzelnen Datenannahmestellenbestandteile zerlegt und die Daten seriell verarbeitet. Aus jeder Zeile der Eingabedatei wird unter Angabe der erforderlichen Header und Trailer eine temporäre Datei im PEM Format (PEM: Privacy-Enhanced Mail; umschlossen von `-----BEGIN CERTIFICATE-----` und `-----END CERTIFICATE-----`) angelegt, mit OpenSSL die entsprechenden X509-Parameter (CERT Options) ausgelesen und die einzelnen Parameter ermittelt. Der zugehörige OpenSSL-Befehl lautet:
+Die öffentlichen Schlüssel der Datenannahmestellen werden vom ITSG Trust Center entsprechend im Internet online zur Verfügung gestellt und sowie im Bedarfsfalle aktualisiert werden. Im Perl-Modul `key.pl` erfolgt die Verarbeitung der öffentlichen Schlüssel der Datenannahmestellen. Der entsprechende Ablauf ist in der tinyHeb-Dokumentation im *Kapitel A.2.2 Verarbeitung der öffentlichen Schlüssel der Datenannahmestellen* entsprechend beschrieben. Die entsprechende Schlüsseldatei mit den einzelnen öffentlichen Schlüsseln der Datenannahmestellen wird in seine einzelnen Datenannahmestellenbestandteile zerlegt und die Daten seriell verarbeitet. Aus jeder Zeile der Eingabedatei wird unter Angabe der erforderlichen Header und Trailer eine temporäre Datei im PEM Format (PEM: Privacy-Enhanced Mail; umschlossen von `-----BEGIN CERTIFICATE-----` und `-----END CERTIFICATE-----`) angelegt, mit OpenSSL die entsprechenden X509-Parameter (CERT Options) ausgelesen und die einzelnen Parameter ermittelt. Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl x509 -in $cert_name -subject -dates -serial -noout -certopt no_header -certopt no_subject -certopt no_sigdump -certopt no_validity -certopt no_serial -certopt no_version -certopt no_issuer -certopt no_signame –text
 ```
 
-Die so ermittelten Daten werden seriell verarbeitet und in tinyHeb in der Maske angezeigt. Eine Aktualisierung des öffentlichen Schlüssels der Datenannahmestelle erfolgt mittels der Methode `krankenkassen_up_pubkey` aus dem PERL-Modul `Heb_Krankenkasse.pm`. In der tinyHeb-Datenbank ist dieser Wert im Feld `PUBKEY` der Tabelle *Krankenkassen* unter dem Primärschlüsselfeld *IK* (extrahiert aus dem DN *OU=IK…* des Zertifikats) abgespeichert. Eine weitergehende Betrachtung des verwendeten Algorithmus erfolgt an dieser Stelle nicht.
+Die so ermittelten Daten werden seriell verarbeitet und in tinyHeb in der Maske angezeigt. Eine Aktualisierung des öffentlichen Schlüssels der Datenannahmestelle erfolgt mittels der Methode `krankenkassen_up_pubkey` aus dem Perl-Modul `Heb_Krankenkasse.pm`. In der tinyHeb-Datenbank ist dieser Wert im Feld `PUBKEY` der Tabelle *Krankenkassen* unter dem Primärschlüsselfeld *IK* (extrahiert aus dem DN *OU=IK…* des Zertifikats) abgespeichert. Eine weitergehende Betrachtung des verwendeten Algorithmus erfolgt an dieser Stelle nicht.
 
 ## 6. Erforderliche Anpassungen SHA256
 
@@ -229,7 +230,7 @@ Der so generierte Zertifikatsrequests ist dann weiterhin im PKSC#10 Format, alle
 
 Die weitere Berechnung der Prüfsumme MD5 ist vom verwendeten Signaturalgorithmus unabhängig.
 
-Neu wird nun zusätzlich die SHA256 Prüfsumme des öffentlichen Schlüssels (früher: SHA1 Prüfsumme) berechnet, die derzeit im gesamten Zertifikatsprozess keine besondere Bedeutung besitzt, aber in der Implementierungsanleitung für OpenSSL vom ITSG Trust Center erwähnt wird. Ob auch noch weiterhin die SHA1 Prüfsumme benötigt wird, ist noch mit dem ITSG Trust Center zu klären (wahrscheinlich nicht, da die MD5-Prüfsumme bevorzugt wird). Der zugehörige OpenSSL-Befehl lautet:
+Neu wird nun zusätzlich die SHA256-Prüfsumme des öffentlichen Schlüssels (früher: SHA1-Prüfsumme) berechnet, die derzeit im gesamten Zertifikatsprozess keine besondere Bedeutung besitzt, aber in der Implementierungsanleitung für OpenSSL vom ITSG Trust Center erwähnt wird. Ob auch noch weiterhin die SHA1-Prüfsumme benötigt wird, ist noch mit dem ITSG Trust Center zu klären (wahrscheinlich nicht, da die MD5-Prüfsumme bevorzugt wird). Der zugehörige OpenSSL-Befehl lautet:
 
 ```
 openssl dgst –sha256 -c $path/pubkey_itsg.der
@@ -241,16 +242,15 @@ Irgendwann wird man dann vom ITSG Trust Center eine Rückantwort mit einer Datei
 
 #### Signierung von Nutzdaten
 
-Für die Umstellung auf den SHA256 Algorithmus sind meiner Meinung nach keinerlei Anpassungen an den bisher in tinyHeb verwendeten OpenSSL-Befehlen vorzunehmen. Entscheidend ist hier die richtige Wahl des zu verwendenden öffentlichen Schlüssels des ITSG Trust Center als zertifikatsaustellende Stelle für das eigene Zertifikat der Hebamme. Das bisher implementierter Verfahren der Methode `get_cert_info` aus dem PERL-Modul `Heb_Edi.pm` funktioniert meiner Meinung nach so nicht mehr für den aktuellen Doppelbetrieb von SHA1- und SHA256-Zertifikaten.
+Für die Umstellung auf den SHA256 Algorithmus sind meiner Meinung nach keinerlei Anpassungen an den bisher in tinyHeb verwendeten OpenSSL-Befehlen vorzunehmen. Entscheidend ist hier die richtige Wahl des zu verwendenden öffentlichen Schlüssels des ITSG Trust Center als zertifikatsaustellende Stelle für das eigene Zertifikat der Hebamme. Das bisher implementierter Verfahren der Methode `get_cert_info` aus dem Perl-Modul `Heb_Edi.pm` funktioniert meiner Meinung nach so nicht mehr für den aktuellen Doppelbetrieb von SHA1- und SHA256-Zertifikaten.
 
 Es muss also auf jeden Fall hier eine entsprechende Fallunterscheidung für den zu verwendenden Signaturalgorithmus SHA1 und SHA256 gemacht werden. Nach meiner Analyse sieht die derzeitige Zertifizierungskette des ITSG Trust Center für die Organisation *ITSG TrustCenter fuer sonstige Leistungserbringer* wie folgt aus:
 
-* Seriennummer 21 hex (`CA_21.pem`) mit dem SHA1 Fingerprint bf c5 e5 4c ec 55 3b 6f ff 9f e0 f2 4f 34 68 83 09 84 95 3c für *SHA1 Zertifikate*, die vom 06.12.2011 und bis zum 04.12.2013 erstellt worden sind
-
-* Seriennummer 23 hex (`CA_23.pem`) mit dem SHA1 Fingerprint 88 9c ca 00 d7 df 06 45 6d 53 2c 04 96 05 57 42 5d 40 36 1f für *SHA1 Zertifikate*, die vom 04.12.2013 und bis heute erstellt worden sind
-
-* Seriennummer 2B hex (`CA_2B.pem`) mit dem SHA1 Fingerprint d2 5d 68 3c e6 7d 7e 5e 49 46 4e e1 da 10 7d 1f 7d 13 c6 90 für *SHA256 Zertifikate*, die vom 23.11.2011 und bis zum 04.12.2013 erstellt worden sind
-
-* Seriennummer 2D hex (`CA_2D.pem`) mit dem SHA1 Fingerprint 8f f9 54 0e ad cc cb c7 b3 23 ce d1 e8 9a 3f 6f b8 0e 84 d5 für *SHA256 Zertifikate*, die vom 04.12.2013 und bis heute erstellt worden sind
+Seriennummer (hex) | Dateiname   | SHA1-Fingerprint                                              | für | erstellt im Zeitraum
+------------------ | ----------- | ------------------------------------------------------------- | --- | --------
+**21**             | `CA_21.pem` | `bf c5 e5 4c ec 55 3b 6f ff 9f e0 f2 4f 34 68 83 09 84 95 3c` | SHA1-Zertifikate | 06.12.2011 - 04.12.2013
+**23**             | `CA_23.pem` | `88 9c ca 00 d7 df 06 45 6d 53 2c 04 96 05 57 42 5d 40 36 1f` | SHA1-Zertifikate | ab 04.12.2013
+**2B**             | `CA_2B.pem` | `d2 5d 68 3c e6 7d 7e 5e 49 46 4e e1 da 10 7d 1f 7d 13 c6 90` | SHA256-Zertifikate | 23.11.2011 - 04.12.2013
+**2D**             | `CA_2D.pem` | `8f f9 54 0e ad cc cb c7 b3 23 ce d1 e8 9a 3f 6f b8 0e 84 d5` | SHA256-Zertifikate | ab 04.12.2013
 
 Wenn man meiner Meinung nach nicht den richtigen, zum eigenem Zertifikat gehörenden ITSG Trust Center Schlüssel beim Signieren der Nutzdaten verwendet, kommt es wohl zu der bereits in der tinyHeb-Mailingliste diskutierte „Verify error:certificate signature failure“.
