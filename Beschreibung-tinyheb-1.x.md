@@ -14,4 +14,26 @@ Für die Umsetzung von tinyheb wurden folgende Technologien verwendet:
 * OpenSSL als frei erhältliche Verschlüsslungssoftware für die Umsetzung der erforderlichen SSL-Funktionalitäten
 * Ghostview zum Darstellen von PostScript- und PDF-Dateien (z.B. generierte Rechnungsvorschau)
 
+# Fachliche Anfoderungen
 
+Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende fachliche Anfoderungen zu erfüllen:
+
+* Erfassung von allgemeinen Daten der Hebamme (Angaben der Hebamme)
+* Erfassung und Verwaltung von Krankenkassendaten
+* Einspielen von öffentlich zur Verfügung gestellten Kostenträgerdateien
+* Einspielen von öffentlich zur Verfügung gestellten Schlüssel der Datenannahmestellen
+* Administration von einem eigenem Zertifikat (von der Request-Erstellung bis zur Response-Verarbeitung vom Trust Center)
+* Erstellen und Einspielen von Datensicherungen
+* Erfassung und Verwaltung von Leistungsarten gemäß der Hebammengebührenordnung (Vertrag über die Versorgung mit Hebammenhilfe nach § 134a SGB V)
+* Erfassung von Stammdaten einer betreuten Frau (Kundin)
+* Erfassung und Verwaltung von Rechnungsposten
+* Generieren von Abrechnungen im geforderten EDIFACT Format für den elektronischen Versand
+* parametergesteuerte Datensignierung und Datenverschlüsselung von Abrechnungsdaten für die sichere Datenübertragung 
+* Datenübertragung an die Datenannahmestellen per E-Mail
+* eletronische Ablage von versendeten Rechnungen
+* einfache Verwaltung von Zahlungseingängen, Stornierungen und Mahnungen
+* Administration von zusätzlichen Parametern
+* Unterstützung der Datenintegrität durch diverse Validierungen und Eingabeprüfungen
+
+
+# Technische Anforderungen
