@@ -4,7 +4,7 @@ In diesem Kapitel werden die wesentlichen Funktionalitäten sowie deren technisc
 
 Es sollte an dieser Stelle ein kurzer historischer Abriss nicht fehlen. 
 
-Aus der Motivation heraus, die erforderlichen Abrechnungen von freiberuflichen Hebammen nicht mehr ausschließlich in Papierform durchzuführen, sondern diese Aufgaben über ein entsprechendes Software Programm abzuwickeln, ist das heutige Software Produkt tinyheb von Thomas Baum entstanden. Als dann auch noch der elektronische Datenaustausch mit den Krankenkassen über entsprechende Datenannahmestellen im Jahre 2006 eingeführt wurde, erhielt die damalige Entwicklung von tinyheb einen weiteren Schub bis zu der heutigen Produktionsreife. Tinyheb sollte eine kostenfreie Alternative zum Verwalten und Übertragen von Abrechnungsleistungen einer Hebamme gegenüber den auf dem Markt befindlichen, kostenpflichtigen Produkten sein. Dabei sind die in tinyheb implementierten Funktionalitäten ausschließlich auf die notwendigen Anforderungen zur Durchführung einer Abrechnung beschränkt (tiny = winzig). Dabei wurde auch ein gewisser Abzug in puncto Installation- und Bedienkomfort bewusst in Kauf genommen, um zumindest die erforderlichen Anforderungen an §302 SGB V mit tinyheb abzudecken.
+Aus der Motivation heraus, die erforderlichen Abrechnungen von freiberuflichen Hebammen nicht mehr ausschließlich in Papierform durchzuführen, sondern diese Aufgaben über ein entsprechendes Software Programm abzuwickeln, ist das heutige Software Produkt tinyheb von Thomas Baum entstanden. Als dann auch noch der elektronische Datenaustausch mit den Krankenkassen über entsprechende Datenannahmestellen im Jahre 2006 eingeführt wurde, erhielt die damalige Entwicklung von tinyheb einen weiteren Schub bis zu der heutigen Produktionsreife. Tinyheb sollte eine kostenfreie Alternative zum Verwalten und Übertragen von Abrechnungsleistungen einer Hebamme gegenüber den auf dem Markt befindlichen, kostenpflichtigen Produkten sein. Dabei sind die in tinyheb implementierten Funktionalitäten ausschließlich auf die notwendigen Anforderungen zur Durchführung einer Abrechnung beschränkt (tiny = winzig). Dabei wurde auch ein gewisser Abzug in puncto Installations- und Bedienkomfort bewusst in Kauf genommen, um zumindest die erforderlichen Anforderungen an §302 SGB V mit tinyheb abzudecken.
 
 Für die Umsetzung von tinyheb wurden folgende Technologien verwendet:
 
@@ -14,7 +14,11 @@ Für die Umsetzung von tinyheb wurden folgende Technologien verwendet:
 * OpenSSL als frei erhältliche Verschlüsslungssoftware für die Umsetzung der erforderlichen SSL-Funktionalitäten
 * Ghostview zum Darstellen von PostScript- und PDF-Dateien (z.B. generierte Rechnungsvorschau)
 
-# Fachliche Anforderungen
+# Anforderungen
+
+An dieser Stelle erfolgt eine Auflistung der allgemeinen Anforderungen an eine Abrechnungssoftware für Hebammen, die von tinyheb derzeit erfüllt werden.
+
+## Fachliche Anforderungen
 
 Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende fachlichen Anforderungen zu erfüllen:
 
@@ -28,16 +32,41 @@ Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungslei
 * Erfassung von Stammdaten einer betreuten Frau (Kundin)
 * Erfassung und Verwaltung von Rechnungsposten
 * Generieren von Abrechnungen im geforderten EDIFACT Format für den elektronischen Versand
-* parametergesteuerte Datensignierung und Datenverschlüsselung von Abrechnungsdaten für die sichere Datenübertragung 
+* parametergesteuerte Datensignierung und Datenverschlüsselung von Abrechnungsdaten für die sichere Datenübertragung
+* parametergesteuert, automatische Datenannahmestellenermittlung
 * Datenübertragung an die Datenannahmestellen per E-Mail
-* eletronische Ablage von versendeten Rechnungen
+* elektronische Ablage von versendeten Rechnungen
 * einfache Verwaltung von Zahlungseingängen, Stornierungen und Mahnungen
 * Administration von zusätzlichen Parametern
 * Unterstützung der Datenintegrität durch diverse Validierungen und Eingabeprüfungen
 * Kostenfreiheit der eingesezten Software Komponenten und Produkte
 
-# Technische Anforderungen
+## Technische Anforderungen
 
 Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende technischen Anforderungen zu erfüllen:
 
-* Portabilität auf unterschiedliche Betriebssysteme 
+* Portabilität auf unterschiedliche Betriebssystemen
+* SQL Datenbank
+
+## Nichtfunktionale Anforderungen
+
+* einfache Wartbarkeit
+* allgemein zugänglicher Source Code 
+
+# datentechnischer Aufbau
+
+Die Installation von tinyheb führt derzeit zu folgender Verzeichnisstruktur im CGI-Verzeichnis des WebServers:
+
+* Auf oberster Ebene liegt das Applikationsverzeichnis tinyheb, in dem sich neben der allgemeinen Einstiegsseite auch die eigenentwickelten PERL-Bibliotheken (Dateien mit Endung .pm), einige JavaScript Dateien (Dateien mit Endung .js), das Cascading Style Sheets (Datei mit Endung .css) für die graphische Ausgestaltung der HTML Seiten sowie weitere HTML Seiten befinden.
+
+* Im unterliegenden Verzeichnis apache2 befindet sich die Datei tinyheb.cnf, die die erforderlichen Parameter für die Apache WebServer Konfiguration in httpd.conf definiert und dort entsprechend manuell eingefügt werden muss, sofern man nicht das tinyheb Setup-Modul verwendet.
+
+* Im unterliegenden Verzeichnis certs befinden sich die öffentlichen ITSG Zertifikate gemäß der entsprechenden Zertizierungskette.
+
+* Im unterliegenden Verzeichnis certs befindet sich die tinyheb Dokumentation als PDF-Datei.
+
+* Im unterliegenden Verzeichnis conf befindet sich allgemeine Konfigrationsdatei tinyheb.conf für die Festlegung der Datenbankzugangsparameter. 
+**Hinweis:** Unter Windows funktioniert dies leider nicht, da die Implementierung im Modul Heb.pm nicht Windows-tauglich ist. Bei den meisten Windows Usern wird es trotzdem laufen, weil der zugehörige Datenbankuser wwwrun ohne Passwort angelegt wird. Andernfalls muss bei Windows in der Datei Heb.pm am Ende die entsprechende Parametrisierung angepasst werden, die im Default-Fall verwendet wird.
+
+
+
