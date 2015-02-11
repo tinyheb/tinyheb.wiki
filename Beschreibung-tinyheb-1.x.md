@@ -53,7 +53,7 @@ Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungslei
 * einfache Wartbarkeit
 * allgemein zugänglicher Source Code 
 
-# datentechnischer Aufbau
+# Verzeichnisstruktur
 
 Die Installation von tinyheb führt derzeit zu folgender Verzeichnisstruktur im CGI-Verzeichnis des WebServers:
 
