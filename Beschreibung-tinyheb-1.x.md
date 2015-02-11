@@ -59,14 +59,25 @@ Die Installation von tinyheb führt derzeit zu folgender Verzeichnisstruktur im 
 
 * Auf oberster Ebene liegt das Applikationsverzeichnis tinyheb, in dem sich neben der allgemeinen Einstiegsseite auch die eigenentwickelten PERL-Bibliotheken (Dateien mit Endung .pm), einige JavaScript Dateien (Dateien mit Endung .js), das Cascading Style Sheets (Datei mit Endung .css) für die graphische Ausgestaltung der HTML Seiten sowie weitere HTML Seiten befinden.
 
-* Im unterliegenden Verzeichnis apache2 befindet sich die Datei tinyheb.cnf, die die erforderlichen Parameter für die Apache WebServer Konfiguration in httpd.conf definiert und dort entsprechend manuell eingefügt werden muss, sofern man nicht das tinyheb Setup-Modul verwendet.
+* Im unterliegenden Verzeichnis **apache2** befindet sich die Datei tinyheb.cnf, die die erforderlichen Parameter für die Apache WebServer Konfiguration in httpd.conf definiert und dort entsprechend manuell eingefügt werden muss, sofern man nicht das tinyheb Setup-Modul verwendet.
 
-* Im unterliegenden Verzeichnis certs befinden sich die öffentlichen ITSG Zertifikate gemäß der entsprechenden Zertizierungskette.
+* Im unterliegenden Verzeichnis **certs** befinden sich die öffentlichen ITSG Zertifikate gemäß der entsprechenden Zertizierungskette.
 
-* Im unterliegenden Verzeichnis certs befindet sich die tinyheb Dokumentation als PDF-Datei.
+* Im unterliegenden Verzeichnis **concept** befindet sich die tinyheb Dokumentation als PDF-Datei.
 
-* Im unterliegenden Verzeichnis conf befindet sich allgemeine Konfigrationsdatei tinyheb.conf für die Festlegung der Datenbankzugangsparameter. 
+* Im unterliegenden Verzeichnis **conf** befindet sich allgemeine Konfigrationsdatei tinyheb.conf für die Festlegung der Datenbankzugangsparameter. 
 **Hinweis:** Unter Windows funktioniert dies leider nicht, da die Implementierung im Modul Heb.pm nicht Windows-tauglich ist. Bei den meisten Windows Usern wird es trotzdem laufen, weil der zugehörige Datenbankuser wwwrun ohne Passwort angelegt wird. Andernfalls muss bei Windows in der Datei Heb.pm am Ende die entsprechende Parametrisierung angepasst werden, die im Default-Fall verwendet wird.
 
+* Im unterliegenden Verzeichnis **DATA** befinden sich die bereitgestellten SQL-Skripte für die automatisierte Datenbankbefüllung.
 
+* Im unterliegenden Verzeichnis **debian** sowie dessen Unterverzeichnisse befinden sich die Konfigurations- und Installationsdateien für das frei erhältliche Betriebssystem Debian. Ubuntu ist z.B. eine kostenlose Linux-Distribution, die auf Debian basiert. Für Windows User ist dieser Teil uninteressant.
 
+* Im unterliegenden Verzeichnis **edifact** befindet sich die PERL Implementierung für die geforderten EDIFACT Nachrichten und der zugehörigen Verschlüsselungs- und Signierungsfunktionen. Die Datei xauftrag.pl beinhaltet den Dialog zum Versenden von bereitgestellten Rechnungen an die Datenannahmestellen.
+
+* Im unterliegenden Verzeichnis **erfassung** befinden sich die PERL Implementierungen für die unterschiedlichen Erfassungsmasken.
+
+* Im unterliegenden Verzeichnis **rechnung** befinden sich die PERL Implementierungen für die Rechnungsgenerierung, Rechnungsvorschau sowie der Zahlungseingangsverwaltung.
+
+* Im unterliegenden Verzeichnis **tools** befinden sich die PERL Implementierungen für einige Zusatztools von tinyheb. Hierzu gehören z.B auch genreq.pl für die Zertifikatsanfragegenerierung, xkey.pl für die Zertifikats- und Schlüsseleinspielung, kostentraeger.pl für die Einspielung der Kostenträgerdateien, backup.pl für die Datensicherung und Einspielung, Tabellenanlagefunktionen für die unterschiedlichen Datenbanktabellen sowie einige Formulargenerierungen für die Versichertenbestätigung A und C.
+
+* Im unterliegenden Verzeichnis **win32** befinden sich die PERL Implementierungen für die Windows-Installation sowie einige unterscheidliche Apache 2.2 WebServer HTTPD Konfigurationen.
