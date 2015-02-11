@@ -4,7 +4,7 @@ In diesem Kapitel werden die wesentlichen Funktionalitäten sowie deren technisc
 
 Es sollte an dieser Stelle ein kurzer historischer Abriss nicht fehlen. 
 
-Aus der Motivation heraus, die erforderlichen Abrechnungen von freiberuflichen Hebammen nicht mehr ausschließlich in Papierform durchzuführen, sondern diese Aufgaben über ein entsprechendes Software Programm abzuwickeln, ist das heutige Software Produkt tinyheb von Thomas Baum entstanden. Als dann auch noch der elektronische Datenaustausch mit den Krankenkassen über entsprechende Datenannahmestellen im Jahre 2006 eingeführt wurde, erhielt die derzeitige Entwicklung von tinyheb ein weiteren Schub bis zu der heutigen Produktionsreife. Tinyheb sollte eine kostenfreie Alternative zum Verwalten und Übertragen von Abrechnungsleistungen einer Hebamme gegenüber den auf dem Markt befindlichen, kostenpflichtigen Produkten sein. Dabei sind die in tinyheb implementierten Funktionalitäten ausschließlich auf die notwendigen Anforderungen zur Durchführung einer Abrechnung beschränkt (tiny = winzig). Dabei wurde auch ein gewisser Abzug in puncto Installation- und Bedienkomfort bewusst in Kauf genommen, um zumindest die erforderlichen Anforderungen an §302 SGB V mit tinyheb abzudecken.
+Aus der Motivation heraus, die erforderlichen Abrechnungen von freiberuflichen Hebammen nicht mehr ausschließlich in Papierform durchzuführen, sondern diese Aufgaben über ein entsprechendes Software Programm abzuwickeln, ist das heutige Software Produkt tinyheb von Thomas Baum entstanden. Als dann auch noch der elektronische Datenaustausch mit den Krankenkassen über entsprechende Datenannahmestellen im Jahre 2006 eingeführt wurde, erhielt die damalige Entwicklung von tinyheb einen weiteren Schub bis zu der heutigen Produktionsreife. Tinyheb sollte eine kostenfreie Alternative zum Verwalten und Übertragen von Abrechnungsleistungen einer Hebamme gegenüber den auf dem Markt befindlichen, kostenpflichtigen Produkten sein. Dabei sind die in tinyheb implementierten Funktionalitäten ausschließlich auf die notwendigen Anforderungen zur Durchführung einer Abrechnung beschränkt (tiny = winzig). Dabei wurde auch ein gewisser Abzug in puncto Installation- und Bedienkomfort bewusst in Kauf genommen, um zumindest die erforderlichen Anforderungen an §302 SGB V mit tinyheb abzudecken.
 
 Für die Umsetzung von tinyheb wurden folgende Technologien verwendet:
 
@@ -16,7 +16,7 @@ Für die Umsetzung von tinyheb wurden folgende Technologien verwendet:
 
 # Fachliche Anforderungen
 
-Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende fachliche Anfoderungen zu erfüllen:
+Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende fachlichen Anforderungen zu erfüllen:
 
 * Erfassung von allgemeinen Daten der Hebamme (Angaben der Hebamme)
 * Erfassung und Verwaltung von Krankenkassendaten
@@ -34,6 +34,10 @@ Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungslei
 * einfache Verwaltung von Zahlungseingängen, Stornierungen und Mahnungen
 * Administration von zusätzlichen Parametern
 * Unterstützung der Datenintegrität durch diverse Validierungen und Eingabeprüfungen
-
+* Kostenfreiheit der eingesezten Software Komponenten und Produkte
 
 # Technische Anforderungen
+
+Für die Umsetzung der eletronischen Erfassung und Abwicklung von Abrechnungsleistungen einer Hebamme sind folgende technischen Anforderungen zu erfüllen:
+
+* Portabilität auf unterschiedliche Betriebssysteme 
