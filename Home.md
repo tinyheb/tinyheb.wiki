@@ -12,5 +12,5 @@ tinyHeb ist eine Anwendung mit der Hebammen die notwendigen Abrechnungen gegenü
   * http://www.gkv-datenaustausch.de/leistungserbringer/sonstige_leistungserbringer/kostentraegerdateien_sle/rss_kostentraegerdateien_sonstige_leistungserbringer.xml
 
 * Öffentliche Schlüssel der Datenannahmestellen
-  * http://www.itsg.de/tc_keys_leistungserbringerverfahren.ITSG
-  * ftp://trust.itsg.de/dale/
+  * http://www.itsg.de/oeffentliche-services/trust-center/oeffentliche-schluesselverzeichnisse-le/
+  * ftp://trustcenter-ftp.itsg.de/
